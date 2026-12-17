@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:02.840
+Cognimates Offline
+Can I teach a dog when playtime is over?
+
+00:00:02.900 --> 00:00:07.680
+After setup, this activity runs with outside connections blocked.
+
+00:00:07.680 --> 00:00:14.370
+In my game, putting the ball away means it’s time to rest.
+
+00:00:14.370 --> 00:00:23.030
+The dog plays. The closest example is “Catch the ball.”
+
+00:00:23.030 --> 00:00:31.340
+I add my sentence to the examples for Rest.
+
+00:00:31.340 --> 00:00:38.630
+Same sentence, different result. Now the dog rests.
+
+00:00:38.630 --> 00:00:46.150
+What happens if I say it a little differently?
+
+00:00:46.150 --> 00:00:52.420
+The dog still rests, even with a sentence I didn’t teach it.
+
+00:00:52.420 --> 00:01:01.320
+The pack is private by default. It leaves out both sentences I typed.
+
+00:01:01.320 --> 00:01:05.970
+One activity runs offline today.
+This prototype uses MiniLM and local examples.
+Signed packs and classroom trials are still ahead.

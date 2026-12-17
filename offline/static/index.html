@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Cognimates Offline</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">
+      <img class="brand-mark" src="/static/brand.svg" alt="Cognimates" width="140" height="26">
+      <span class="brand-tag">Offline</span>
+    </h1>
+    <div class="health-wrap">
+      <p id="health" class="health is-checking" role="status" aria-live="polite">Starting MiniLM on this computer…</p>
+      <button id="health-retry" class="btn btn-on-dark btn-small" type="button" hidden>Try again</button>
+    </div>
+    <div class="top-actions">
+      <button id="pack" class="btn btn-on-dark" type="button">Community Pack</button>
+      <button id="reset" class="btn btn-on-dark btn-quiet-dark" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-labelledby="stage-title">
+      <div class="intro">
+        <p class="eyebrow">Good Boy · teach a text classifier</p>
+        <h2 id="stage-title">Teach your dog when to <span class="hl-play">play</span> and when to <span class="hl-rest">rest</span>.</h2>
+        <p class="lede">The dog finds the example closest to your words and does that label’s action. MiniLM runs right here on this computer. No account and no internet needed.</p>
+      </div>
+
+      <div id="scene" class="scene is-idle" role="img" aria-label="A dog sitting in a sunny meadow, waiting for a phrase">
+        <div class="night"></div>
+        <div class="stars"></div>
+        <div class="moon"></div>
+        <div class="land">
+          <div class="sun"></div>
+          <div class="cloud cloud-a"></div>
+          <div class="cloud cloud-b"></div>
+          <div class="hill hill-far"></div>
+          <div class="hill hill-near"></div>
+          <div class="tree"><span class="trunk"></span><span class="crown"></span></div>
+          <div class="ground"></div>
+          <div class="flowers"></div>
+        </div>
+
+        <div class="actor">
+          <div class="bed"></div>
+          <div class="ball-track"><div class="ball"></div></div>
+          <div class="dog">
+            <div class="dog-inner">
+              <span class="tail"></span>
+              <span class="leg leg-back-far"></span>
+              <span class="leg leg-front-far"></span>
+              <span class="body"></span>
+              <span class="leg leg-back"></span>
+              <span class="leg leg-front"></span>
+              <span class="collar"></span>
+              <span class="head">
+                <span class="ear"></span>
+                <span class="snout"></span>
+                <span class="nose"></span>
+                <span class="eye"></span>
+                <span class="tongue"></span>
+              </span>
+            </div>
+          </div>
+          <div class="think"><span>?</span></div>
+          <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
+        </div>
+
+        <p id="scene-caption" class="scene-caption">Waiting for a phrase</p>
+      </div>
+
+      <form id="ask-form" class="ask" autocomplete="off" novalidate>
+        <div class="ask-head">
+          <label for="phrase">Ask the dog</label>
+          <p id="run-hint" class="run-hint" aria-live="polite"></p>
+        </div>
+        <div class="ask-row">
+          <input id="phrase" name="phrase" type="text" maxlength="120" placeholder="Try “throw me the frisbee” or “I’m so sleepy”" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+          <button id="run" class="btn btn-primary btn-run" type="submit" disabled>Run</button>
+        </div>
+      </form>
+
+      <section id="result" class="result is-empty" aria-live="polite" aria-labelledby="result-title">
+        <h3 id="result-title" class="sr-only">Result</h3>
+        <p id="result-empty" class="result-empty">Type a phrase and press <strong>Run</strong>. The dog compares it with every example and follows the closest one.</p>
+        <p id="result-loading" class="result-loading" hidden>Comparing your phrase with the examples…</p>
+        <p id="result-error" class="result-error" role="alert" hidden></p>
+        <div id="result-body" class="result-body" hidden>
+          <div class="verdict">
+            <div class="verdict-label">
+              <span id="res-label" class="label-pill">Play</span>
+              <span id="res-action" class="verdict-action">chase the ball</span>
+            </div>
+            <div class="verdict-nearest">
+              <span class="mini-cap">Closest example</span>
+              <span id="res-nearest" class="nearest"></span>
+            </div>
+            <div class="verdict-sim">
+              <span id="res-score" class="sim-num">0.00</span>
+              <span class="mini-cap">similarity</span>
+            </div>
+          </div>
+          <div class="bars">
+            <div class="bar bar-play">
+              <span class="bar-name">Play</span>
+              <meter id="meter-play" min="0" max="1" value="0"></meter>
+              <span id="score-play" class="bar-num">0.00</span>
+            </div>
+            <div class="bar bar-rest">
+              <span class="bar-name">Rest</span>
+              <meter id="meter-rest" min="0" max="1" value="0"></meter>
+              <span id="score-rest" class="bar-num">0.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="teach">
+          <p id="teach-text" class="teach-text">Run a phrase first. If the dog gets it wrong, teach it the right label here.</p>
+          <div class="teach-buttons">
+            <button id="teach-play" class="btn btn-teach btn-teach-play" type="button" disabled>Teach as Play</button>
+            <button id="teach-rest" class="btn btn-teach btn-teach-rest" type="button" disabled>Teach as Rest</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="deck" aria-labelledby="deck-title">
+      <div class="deck-head">
+        <div>
+          <p class="eyebrow">Training deck</p>
+          <h2 id="deck-title">Examples teach the dog</h2>
+        </div>
+        <p class="deck-note">The two labels stay fixed. You pick the examples and what the dog does.</p>
+      </div>
+
+      <article class="group group-play" aria-labelledby="title-play">
+        <header class="group-head">
+          <h3 id="title-play" class="tag tag-play">Play</h3>
+          <span id="count-play" class="count">0 examples</span>
+        </header>
+        <label class="action-field" for="action-play">
+          <span>When Play wins, the dog will</span>
+          <select id="action-play">
+            <option value="chase">chase the ball</option>
+            <option value="wag">wag its tail</option>
+            <option value="sleep">go to sleep</option>
+          </select>
+        </label>
+        <ul id="list-play" class="chips" aria-label="Play examples"></ul>
+        <form id="add-play" class="add" autocomplete="off" novalidate>
+          <label class="sr-only" for="new-play">New Play example</label>
+          <input id="new-play" type="text" maxlength="80" placeholder="Add a Play example" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+          <button class="btn btn-add btn-add-play" type="submit">Add</button>
+        </form>
+      </article>
+
+      <article class="group group-rest" aria-labelledby="title-rest">
+        <header class="group-head">
+          <h3 id="title-rest" class="tag tag-rest">Rest</h3>
+          <span id="count-rest" class="count">0 examples</span>
+        </header>
+        <label class="action-field" for="action-rest">
+          <span>When Rest wins, the dog will</span>
+          <select id="action-rest">
+            <option value="sleep">go to sleep</option>
+            <option value="wag">wag its tail</option>
+            <option value="chase">chase the ball</option>
+          </select>
+        </label>
+        <ul id="list-rest" class="chips" aria-label="Rest examples"></ul>
+        <form id="add-rest" class="add" autocomplete="off" novalidate>
+          <label class="sr-only" for="new-rest">New Rest example</label>
+          <input id="new-rest" type="text" maxlength="80" placeholder="Add a Rest example" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+          <button class="btn btn-add btn-add-rest" type="submit">Add</button>
+        </form>
+      </article>
+
+      <p id="deck-msg" class="deck-msg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog id="pack-dialog" class="pack" aria-labelledby="pack-title" aria-describedby="pack-lede">
+    <div class="pack-card">
+      <header class="pack-head">
+        <div>
+          <p class="eyebrow">Community Pack</p>
+          <h2 id="pack-title">Share the activity, keep your words here</h2>
+        </div>
+        <button id="pack-close" class="icon-btn" type="button" aria-label="Close Community Pack">×</button>
+      </header>
+      <p id="pack-lede" class="pack-lede"><strong>Only starter examples and actions. Your own examples stay here.</strong> Packs are private by default and nothing is sent anywhere. You get a file on this computer and decide what happens to it.</p>
+
+      <div class="pack-grid">
+        <div class="pack-preview">
+          <div class="preview-head">
+            <h3>Exact file preview</h3>
+            <span id="pack-status" class="pill pill-private">Private</span>
+          </div>
+          <pre id="pack-json" tabindex="0" aria-label="Exact contents of the pack file"></pre>
+        </div>
+        <div class="pack-side">
+          <h3>Included</h3>
+          <ul class="list-yes">
+            <li id="pack-count">6 starter examples (3 Play, 3 Rest)</li>
+            <li>The action for each label</li>
+            <li>The model name</li>
+            <li>Plain-language consent terms</li>
+          </ul>
+          <h3>Never included</h3>
+          <ul class="list-no">
+            <li>Examples you added, taught or edited, and how many</li>
+            <li>Phrases you asked the dog or any history</li>
+            <li>Embeddings, names or device IDs</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="fine" role="note"><strong>A downloaded copy cannot be recalled.</strong> Once the file is saved or shared, deleting it here will not remove other copies.</p>
+
+      <label class="consent" for="pack-consent">
+        <input id="pack-consent" type="checkbox">
+        <span><strong>I checked this exact preview and approve sharing it.</strong> Leave this unchecked to keep the pack private.</span>
+      </label>
+
+      <footer class="pack-foot">
+        <p class="fine">Unsigned prototype · no online sharing · the terms are not enforced by software · downloaded copies cannot be recalled</p>
+        <div class="pack-buttons">
+          <button id="pack-cancel" class="btn btn-quiet" type="button">Close</button>
+          <button id="pack-download" class="btn btn-primary" type="button">Download private pack</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+</body>
+</html>
